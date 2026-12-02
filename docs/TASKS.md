@@ -51,6 +51,7 @@
 ### 5. DevOps Engineer
 - Menyiapkan konfigurasi container/deployment, koneksi **PostgreSQL**, object storage media, dan environment variables tanpa hardcode secrets.
 - Menyiapkan pipeline CI (lint, test, build) dan konfigurasi backup database otomatis.
+- **Aktif:** GitHub Actions CI/CD ke VPS Traefik untuk slug `ramdan` — lihat [CICD-TASK-BRIEF.md](./CICD-TASK-BRIEF.md). Compose VPS sudah ada (commit `3c3f3ea`); yang belum: `.github/workflows/ci.yml` + `deploy.yml`, SSH deploy key, GitHub secrets/environment `production`, push ke `main` dan `Project1`, laporan Admin VPS.
 
 ### 6. Technical Writer
 - Menyusun `README.md`, panduan instalasi lokal, dokumentasi API, dan panduan penggunaan CMS untuk kreator.

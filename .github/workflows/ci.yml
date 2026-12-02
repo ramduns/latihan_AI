@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, test, build, compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      POSTGRES_PASSWORD: ci-dummy-password
+      JWT_ACCESS_SECRET: ci-dummy-access-secret-32chars-min
+      JWT_REFRESH_SECRET: ci-dummy-refresh-secret-32chars-min
+      ANALYTICS_SALT: ci-dummy-analytics-salt
+      PESERTA: ramdan
+      BASE_DOMAIN: kece.in
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Backend — npm ci, lint, typecheck, test, build
+        working-directory: backend
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm run test
+          npm run build
+
+      - name: Frontend — npm ci, typecheck, build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Compose config (dummy env, non-secret)
+        run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Guardrail compose VPS
+        run: |
+          set -euo pipefail
+          file=docker-compose.yml
+          # Abaikan komentar; hanya kunci YAML di docker-compose.yml (bukan file lokal).
+          stripped="$(grep -vE '^[[:space:]]*#' "$file" || true)"
+          fail=0
+          if printf '%s\n' "$stripped" | grep -Eq '^[[:space:]]+ports:'; then
+            echo "Guardrail gagal: $file memakai ports:" >&2
+            fail=1
+          fi
+          if printf '%s\n' "$stripped" | grep -Eq '^[[:space:]]+container_name:'; then
+            echo "Guardrail gagal: $file memakai container_name:" >&2
+            fail=1
+          fi
+          if printf '%s\n' "$stripped" | grep -Eq '^[[:space:]]+privileged:[[:space:]]*["'\'']?true'; then
+            echo "Guardrail gagal: $file memakai privileged: true" >&2
+            fail=1
+          fi
+          if printf '%s\n' "$stripped" | grep -Eq '^[[:space:]]+network_mode:[[:space:]]*["'\'']?host'; then
+            echo "Guardrail gagal: $file memakai network_mode: host" >&2
+            fail=1
+          fi
+          if [ "$fail" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Guardrail compose VPS lulus."

@@ -6,3 +6,9 @@ dist
 .DS_Store
 uploads/
 *.log
+
+# SSH / kunci privat — jangan masuk repo
+*.pem
+id_ed25519*
+*_vps_deploy
+*_vps_deploy.pub
