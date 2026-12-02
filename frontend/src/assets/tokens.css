@@ -1,20 +1,37 @@
 :root {
-  --bg-canvas: #F8FAFC;
+  /* Premium palette: ink + violet, aksen cyan/mint & amber. Semua pasangan teks lolos WCAG AA. */
+  --bg-canvas: #F6F5FF;
   --bg-surface: #FFFFFF;
-  --bg-surface-subtle: #F1F5F9;
-  --bg-overlay: rgba(15, 23, 42, 0.6);
+  --bg-surface-subtle: #EEEBFF;
+  --bg-overlay: rgba(20, 16, 43, 0.62);
 
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-primary: #14102B;
+  --text-secondary: #4B4767;
+  --text-muted: #67638A;
   --text-inverse: #FFFFFF;
 
-  --border-default: #E2E8F0;
-  --border-strong: #CBD5E1;
+  --border-default: #E3DFF5;
+  --border-strong: #C9C3E6;
 
-  --primary: #4F46E5;
-  --primary-hover: #4338CA;
-  --primary-subtle: #EEF2FF;
+  --primary: #7C3AED;
+  --primary-hover: #6D28D9;
+  --primary-subtle: #EFE9FF;
+  --accent: #C026D3;
+  --accent-cyan: #22D3EE;
+  --accent-mint: #34D399;
+  --accent-amber: #FBBF24;
+  --on-bright: #0B1020;
+
+  --link: #6D28D9;
+  --link-hover: #A21CAF;
+
+  --grad-primary: linear-gradient(120deg, #7C3AED 0%, #A62BDB 55%, #C026D3 100%);
+  --grad-accent: linear-gradient(120deg, #22D3EE 0%, #34D399 100%);
+  --grad-text: linear-gradient(100deg, #7C3AED 0%, #C026D3 50%, #E11D74 100%);
+  --grad-aurora:
+    radial-gradient(40% 50% at 15% 10%, rgba(124, 58, 237, 0.28), transparent 70%),
+    radial-gradient(35% 45% at 85% 5%, rgba(34, 211, 238, 0.26), transparent 70%),
+    radial-gradient(40% 40% at 60% 55%, rgba(192, 38, 211, 0.16), transparent 70%);
 
   --success: #047857;
   --success-subtle: #ECFDF5;
@@ -23,11 +40,13 @@
   --danger: #DC2626;
   --danger-subtle: #FEF2F2;
 
-  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.35);
+  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px #7C3AED;
+  --glow-primary: 0 8px 22px -6px rgba(124, 58, 237, 0.55);
+  --glow-accent: 0 8px 22px -6px rgba(34, 211, 238, 0.6);
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.16);
+  --shadow-sm: 0 1px 2px rgba(20, 16, 43, 0.06);
+  --shadow-md: 0 6px 16px -4px rgba(20, 16, 43, 0.10);
+  --shadow-lg: 0 20px 40px -12px rgba(20, 16, 43, 0.20);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -57,22 +76,31 @@
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #0B0F17;
-  --bg-surface: #131A26;
-  --bg-surface-subtle: #1C2536;
-  --bg-overlay: rgba(2, 6, 23, 0.78);
+  --bg-canvas: #0A0814;
+  --bg-surface: #141026;
+  --bg-surface-subtle: #1E1838;
+  --bg-overlay: rgba(5, 3, 14, 0.80);
 
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --text-inverse: #0F172A;
+  --text-primary: #F4F1FF;
+  --text-secondary: #B6B0D6;
+  --text-muted: #8C86B0;
+  --text-inverse: #14102B;
 
-  --border-default: #263248;
-  --border-strong: #3B4C6B;
+  --border-default: #2A2348;
+  --border-strong: #433A70;
 
-  --primary: #6366F1;
-  --primary-hover: #818CF8;
-  --primary-subtle: rgba(99, 102, 241, 0.16);
+  --primary: #8B5CF6;
+  --primary-hover: #A78BFA;
+  --primary-subtle: rgba(139, 92, 246, 0.18);
+
+  --link: #B79CFF;
+  --link-hover: #F0ABFC;
+
+  --grad-text: linear-gradient(100deg, #A78BFA 0%, #E879F9 50%, #FB7185 100%);
+  --grad-aurora:
+    radial-gradient(40% 50% at 15% 10%, rgba(124, 58, 237, 0.40), transparent 70%),
+    radial-gradient(35% 45% at 85% 5%, rgba(34, 211, 238, 0.22), transparent 70%),
+    radial-gradient(40% 40% at 60% 55%, rgba(192, 38, 211, 0.22), transparent 70%);
 
   --success: #34D399;
   --success-subtle: rgba(52, 211, 153, 0.14);
@@ -81,11 +109,13 @@
   --danger: #F87171;
   --danger-subtle: rgba(248, 113, 113, 0.14);
 
-  --focus-ring: 0 0 0 3px rgba(129, 140, 248, 0.45);
+  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px #A78BFA;
+  --glow-primary: 0 8px 26px -6px rgba(139, 92, 246, 0.6);
+  --glow-accent: 0 8px 26px -6px rgba(34, 211, 238, 0.45);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 20px 40px -12px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 40px -12px rgba(0, 0, 0, 0.65);
 }
 
 *, *::before, *::after {
@@ -166,4 +196,20 @@ html, body {
 .badge-neutral {
   background-color: var(--bg-surface-subtle);
   color: var(--text-secondary);
+}
+
+/* Tautan teks: cerah, ber-underline halus, tetap terbaca (AA) */
+.text-link, .back-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+a.text-link:hover, a.back-link:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }

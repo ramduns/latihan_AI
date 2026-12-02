@@ -162,3 +162,15 @@ src/
 5. **`ShareButtons.vue` (Detail Publik)**
    - Props: `title: string`, `canonicalUrl: string`
    - Perilaku internal: menyalin URL ke clipboard + memicu toast `"Tautan disalin"`, serta membuka share intent LinkedIn/X di tab baru (`rel="noopener noreferrer"`).
+
+---
+
+## Addendum: Premium Color Composition & Running Text (v1.1)
+
+**Palet:** ink `#14102B` (teks) + violet `#7C3AED` → magenta `#C026D3` (primary), aksen cyan `#22D3EE` → mint `#34D399`, highlight amber `#FBBF24`. Latar Light `#F6F5FF`, Dark `#0A0814`. Semua token ada di `frontend/src/assets/tokens.css` (`--grad-primary`, `--grad-accent`, `--grad-text`, `--grad-aurora`, `--link`, `--link-hover`, `--glow-*`).
+
+**Tombol (`BaseButton`)**: varian `primary` (gradien violet→magenta, teks putih ≥ 4.7:1), `accent` (cyan→mint, teks ink ≥ 10:1), `secondary`, `ghost`, `danger`; ukuran `sm | md | lg`; prop baru `to` merender tautan router (`<a>`) menggantikan pola `<a><button></button></a>` yang tidak valid. Hover: gradien bergeser + naik 1px + glow; focus-visible: ring ganda 2px/4px; disabled: opacity 0.55.
+
+**Tautan**: `--link` `#6D28D9` (Light, 7:1) / `#B79CFF` (Dark); hover ke magenta `#A21CAF` / `#F0ABFC` + garis bawah.
+
+**Running text (`components/ui/Marquee.vue`)**: props `items: string[]`, `duration` (detik, default 40), `reverse`, `variant: 'solid' | 'outline' | 'chips'`, `label`. Perilaku nyaman: pause saat hover/fokus, tombol Jeda/Putar (WCAG 2.2.2), daftar statis `sr-only` untuk pembaca layar (salinan visual `aria-hidden`), tepi memudar, `prefers-reduced-motion` → daftar statis yang membungkus tanpa animasi.
