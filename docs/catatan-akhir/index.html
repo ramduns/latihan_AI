@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catatan Akhir — Portfolio Website & CMS</title>
+<style>
+:root{--bg:#f7f7f9;--fg:#1d1d24;--mut:#666;--card:#fff;--b:#e3e3ea;--ok:#157f3b;--warn:#b26a00;--bad:#b3261e;--acc:#4f46e5}
+@media(prefers-color-scheme:dark){:root{--bg:#14141a;--fg:#ececf1;--mut:#9a9aa8;--card:#1d1d26;--b:#2d2d3a;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--acc:#a5b4fc}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
+h1{margin:0 0 4px}h2{margin:32px 0 12px;font-size:1.2rem;border-bottom:1px solid var(--b);padding-bottom:6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--b);border-radius:10px;padding:14px 18px;margin:10px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--b);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--b);vertical-align:top;font-size:.95rem}
+th{background:rgba(127,127,160,.1)}tr:last-child td{border-bottom:0}
+.t{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.8rem;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+a{color:var(--acc)}code{background:rgba(127,127,160,.15);padding:1px 6px;border-radius:5px;font-size:.88em}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+</style></head><body><main>
+<h1>Catatan Akhir</h1>
+<p class="sub">Portfolio Website &amp; CMS · Vue.js + Node.js + PostgreSQL · diperbarui 2026-12-02</p>
+
+<div class="card"><strong>Ringkasan:</strong> aplikasi berjalan penuh di localhost dan alur utamanya sudah diuji end-to-end.
+Security Engineer memberi <span class="t ok">Lulus Keamanan</span> (khusus localhost) dan Code Reviewer &amp; QA memberi <span class="t ok">Lulus</span> dengan catatan.
+Aplikasi <strong>belum siap produksi</strong>: ada pekerjaan wajib di bagian “Sebelum produksi”.</div>
+
+<h2>Buka aplikasi</h2>
+<table>
+<tr><th>Layanan</th><th>Alamat</th><th>Status</th></tr>
+<tr><td>Frontend (Vite dev server)</td><td><a href="http://localhost:5173">localhost:5173</a></td><td class="ok">Berjalan</td></tr>
+<tr><td>Login CMS</td><td><a href="http://localhost:5173/login">localhost:5173/login</a></td><td class="ok">Berjalan</td></tr>
+<tr><td>Backend API (Docker)</td><td><a href="http://localhost:4000/health">localhost:4000/health</a></td><td class="ok">Healthy</td></tr>
+<tr><td>PostgreSQL 16 (Docker)</td><td><code>127.0.0.1:5432</code></td><td class="ok">Healthy, migrasi 001 terpasang</td></tr>
+</table>
+<p>Halaman publik contoh: <a href="http://localhost:5173/qa-tester">/qa-tester</a>, <a href="http://localhost:5173/demokreator">/demokreator</a>, <a href="http://localhost:5173/demo-kreator">/demo-kreator</a>.</p>
+
+<h2>Status per tahap</h2>
+<table>
+<tr><th>Tahap</th><th>Hasil</th></tr>
+<tr><td>Spesifikasi (PRD, FSD, TASKS)</td><td><span class="t ok">Disetujui</span> Multi-user, Vue + Node + PostgreSQL, Custom Domain ditunda ke v2.</td></tr>
+<tr><td>Desain (DESIGN.md, mockup)</td><td><span class="t ok">Disetujui</span></td></tr>
+<tr><td>Backend (REST API <code>/api/v1</code>)</td><td><span class="t ok">Selesai</span> typecheck, lint, build lolos; 6 tes lolos (memakai pg-mem).</td></tr>
+<tr><td>Frontend (Vue 3 + Pinia)</td><td><span class="t ok">Selesai</span> typecheck dan build lolos.</td></tr>
+<tr><td>Docker (DB + API)</td><td><span class="t ok">Berjalan</span> via Colima. Frontend belum ada di compose.</td></tr>
+<tr><td>Audit keamanan</td><td><span class="t ok">Lulus Keamanan</span> khusus localhost. Nol Critical, nol High yang bisa dieksploitasi. Laporan: <code>docs/SECURITY-AUDIT.md</code>.</td></tr>
+<tr><td>Review &amp; QA</td><td><span class="t ok">Lulus</span> dengan catatan; 3 bug ditemukan dan diperbaiki (lihat bawah).</td></tr>
+</table>
+
+<h2>Bug yang sudah diperbaiki</h2>
+<ul>
+<li><strong>Sesi hilang saat reload</strong> — route guard menunggu refresh token selesai (<code>auth.ts</code>, <code>router/index.ts</code>).</li>
+<li><strong>Teks tampil <code>&amp;amp;</code></strong> — sanitizer plain-text mengembalikan entitas dasar (<code>sanitize.ts</code>).</li>
+<li><strong>Publish karya error 500</strong> untuk tag 1–2 karakter (slug bentrok) — diperbaiki di <code>portfolioRepository.ts</code>, ada tes regresi.</li>
+<li><strong>Pelacakan tayangan 404</strong> — path dibetulkan ke <code>/public/analytics/track</code>.</li>
+<li><strong>Link sosial kosong</strong> tampil di header publik — kini disaring.</li>
+<li><strong>Akun baru tak bisa diverifikasi lokal</strong> — env <code>EMAIL_LOG_BODY</code> mencetak tautan ke log.</li>
+</ul>
+
+<h2>Sebelum produksi (wajib)</h2>
+<table>
+<tr><th>#</th><th>Item</th><th>Tingkat</th></tr>
+<tr><td>1</td><td>Upgrade <code>zod</code> 3.25.76 → ≥ 4.6.7 (advisory GHSA-mrhx-c7xc-m3w5) dan tambah <code>.max()</code> pada <code>ordered_ids</code> (<code>cmsRoutes.ts:56</code>).</td><td class="bad">High (advisory)</td></tr>
+<tr><td>2</td><td>Hapus nilai default secret di <code>docker-compose.yml</code> dan <code>backend/src/config/env.ts:64-66</code>; ganti <code>POSTGRES_PASSWORD</code> (masih <code>postgres</code>).</td><td class="warn">Medium</td></tr>
+<tr><td>3</td><td>Set <code>EMAIL_LOG_BODY=false</code> di staging/produksi (default compose saat ini <code>true</code>).</td><td class="warn">Medium</td></tr>
+<tr><td>4</td><td>Frontend produksi: build statis di web server dengan header CSP/HSTS sendiri (sekarang masih Vite dev server).</td><td class="warn">Medium</td></tr>
+<tr><td>5</td><td>Ganti stub SMTP, OAuth Google/GitHub, dan S3 dengan penyedia nyata (butuh kredensial dari Anda).</td><td class="warn">Fungsional</td></tr>
+<tr><td>6</td><td>Hapus akun dan karya uji dari database lokal sebelum dipakai sungguhan.</td><td class="warn">Kebersihan data</td></tr>
+</table>
+
+<h2>Temuan Low (rapikan kemudian)</h2>
+<ul>
+<li>Respons publik creator membocorkan <code>user_id</code> (<code>publicRoutes.ts:68</code>).</li>
+<li>Rute tak dikenal mengembalikan HTML Express, bukan JSON.</li>
+<li>Refresh token di <code>localStorage</code>; pertimbangkan cookie HttpOnly.</li>
+<li>Alur UX dua langkah: media baru bisa diunggah setelah “Simpan Draft”; username kosong sampai diisi di Profil &amp; Tema.</li>
+</ul>
+
+<h2>Belum diuji</h2>
+<ul>
+<li>Rate limit login, rotasi refresh token, CSRF, IDOR dengan dua akun (baru review kode).</li>
+<li>UI: drag &amp; drop reorder, mode gelap, halaman pengaturan profil secara manual.</li>
+<li>Tes backend memakai pg-mem, bukan PostgreSQL asli (PostgreSQL asli hanya lewat alur browser/API).</li>
+<li>Scan kerentanan image Docker; SMTP, OAuth, S3 (belum ada kredensial).</li>
+</ul>
+
+<h2>Menyalakan ulang setelah Mac restart</h2>
+<div class="card"><code>colima start</code> → <code>docker compose up -d</code> (folder proyek) → <code>cd frontend &amp;&amp; npm run dev</code></div>
+
+<h2>Data uji lokal</h2>
+<p>Ada beberapa akun uji (<code>demo31044@…</code>, <code>demo19788@…</code>, <code>qa11510@…</code>, domain <code>example.com</code>) dan karya contoh di database lokal. Kata sandinya hanya untuk mesin ini; jangan dipakai di tempat lain.</p>
+</main></body></html>

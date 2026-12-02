@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototipe UI — Portfolio Website &amp; CMS</title>
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-surface-subtle: #F1F5F9;
+      --bg-overlay: rgba(15, 23, 42, 0.6);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-inverse: #FFFFFF;
+      --border-default: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-subtle: #EEF2FF;
+      --success: #047857;
+      --success-subtle: #ECFDF5;
+      --warning: #B45309;
+      --warning-subtle: #FFFBEB;
+      --danger: #DC2626;
+      --danger-subtle: #FEF2F2;
+      --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.35);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.16);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0B0F17;
+      --bg-surface: #131A26;
+      --bg-surface-subtle: #1C2536;
+      --bg-overlay: rgba(2, 6, 23, 0.78);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --text-inverse: #0F172A;
+      --border-default: #263248;
+      --border-strong: #3B4C6B;
+      --primary: #6366F1;
+      --primary-hover: #818CF8;
+      --primary-subtle: rgba(99, 102, 241, 0.16);
+      --success: #34D399;
+      --success-subtle: rgba(52, 211, 153, 0.14);
+      --warning: #FBBF24;
+      --warning-subtle: rgba(251, 191, 36, 0.14);
+      --danger: #F87171;
+      --danger-subtle: rgba(248, 113, 113, 0.14);
+      --focus-ring: 0 0 0 3px rgba(129, 140, 248, 0.45);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 40px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.6;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Prototype Toolbar */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .proto-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .proto-tab {
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .proto-tab[aria-selected="true"] {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .proto-controls { display: flex; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    @media (hover: hover) { .btn-primary:hover { background: var(--primary-hover); } }
+    .btn-secondary { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong); }
+    @media (hover: hover) { .btn-secondary:hover { background: var(--bg-surface-subtle); } }
+    .btn-danger { background: var(--danger); color: #FFFFFF; }
+    .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: var(--radius-sm); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    @media (hover: hover) { .btn-ghost:hover { background: var(--bg-surface-subtle); color: var(--text-primary); } }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 24px 16px 64px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Cards & Badges */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-published { background: var(--success-subtle); color: var(--success); }
+    .badge-draft { background: var(--warning-subtle); color: var(--warning); }
+    .badge-neutral { background: var(--bg-surface-subtle); color: var(--text-secondary); }
+
+    /* Public Header */
+    .creator-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .creator-profile { display: flex; align-items: center; gap: 18px; max-width: 680px; }
+    .avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--primary), #0EA5E9);
+      color: #fff;
+      font-weight: 700;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .creator-name { margin: 0; font-size: clamp(1.4rem, 2.5vw, 1.9rem); line-height: 1.2; }
+    .creator-headline { margin: 4px 0 8px; color: var(--primary); font-weight: 600; font-size: 14px; }
+    .creator-bio { margin: 0; color: var(--text-secondary); font-size: 14px; overflow-wrap: anywhere; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .pill {
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary-subtle);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Portfolio Grid */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 640px) { .portfolio-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .portfolio-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .work-card {
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (hover: hover) {
+      .work-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    }
+    .work-thumb {
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+    }
+    .work-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .work-title {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .work-meta { font-size: 13px; color: var(--text-secondary); display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Forms */
+    .form-grid { display: grid; gap: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary); }
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .input.error, .textarea.error { border-color: var(--danger); }
+    .error-text { color: var(--danger); font-size: 12px; margin-top: 4px; font-weight: 500; }
+    .helper-text { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+
+    /* CMS Layout */
+    .cms-layout { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (min-width: 900px) { .cms-layout { grid-template-columns: 220px 1fr; } }
+    .cms-sidebar { padding: 14px; height: fit-content; }
+    .cms-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .cms-nav-item.active { background: var(--primary-subtle); color: var(--primary); font-weight: 600; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .metric-card { padding: 16px; }
+    .metric-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+
+    .cms-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-default);
+    }
+    .cms-row:last-child { border-bottom: none; }
+    .drag-handle { cursor: grab; color: var(--text-muted); font-weight: 700; padding: 4px 6px; user-select: none; }
+
+    /* Progress Bar */
+    .progress-track { width: 100%; height: 8px; background: var(--bg-surface-subtle); border-radius: var(--radius-full); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 200ms ease; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { max-width: 420px; width: 100%; padding: 24px; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-primary);
+      color: var(--text-inverse);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  </style>
+</head>
+<body>
+  <header class="proto-bar" aria-label="Navigasi Prototipe UI">
+    <div class="proto-tabs" role="tablist" aria-label="Pilih Layar">
+      <button class="proto-tab" role="tab" aria-selected="true" data-target="screen-public">1. Portfolio Publik</button>
+      <button class="proto-tab" role="tab" aria-selected="false" data-target="screen-detail">2. Detail Karya</button>
+      <button class="proto-tab" role="tab" aria-selected="false" data-target="screen-cms">3. Dashboard CMS</button>
+      <button class="proto-tab" role="tab" aria-selected="false" data-target="screen-editor">4. Upload &amp; Edit</button>
+      <button class="proto-tab" role="tab" aria-selected="false" data-target="screen-auth">5. Login &amp; Daftar</button>
+    </div>
+    <div class="proto-controls">
+      <button id="themeToggle" class="btn btn-secondary btn-sm" type="button" aria-label="Ganti tema Light atau Dark">
+        Mode: <span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SCREEN 1: PUBLIC PORTFOLIO -->
+    <section id="screen-public" class="screen active" aria-labelledby="public-heading">
+      <div class="card creator-header">
+        <div class="creator-profile">
+          <div class="avatar" aria-hidden="true">RA</div>
+          <div>
+            <h1 id="public-heading" class="creator-name">Raka Pratama</h1>
+            <p class="creator-headline">Product Designer &amp; Frontend Illustrator</p>
+            <p class="creator-bio">Merancang antarmuka web dan mobile yang cepat, aksesibel, dan mudah digunakan. Tersedia untuk proyek kolaborasi produk digital.</p>
+            <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+              <a href="#contact-section" class="btn btn-primary btn-sm">Hubungi Saya</a>
+              <span class="badge badge-neutral mono">/raka-pratama</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter Kategori Karya">
+        <button class="pill active" data-cat="all" type="button">Semua</button>
+        <button class="pill" data-cat="UI/UX Design" type="button">UI/UX Design</button>
+        <button class="pill" data-cat="Web App" type="button">Web App</button>
+        <button class="pill" data-cat="Ilustrasi" type="button">Ilustrasi</button>
+      </div>
+
+      <div id="publicGrid" class="portfolio-grid"></div>
+
+      <section id="contact-section" class="card" style="margin-top:40px; padding:24px;" aria-labelledby="contact-title">
+        <h2 id="contact-title" style="margin-top:0; font-size:20px;">Hubungi Kreator</h2>
+        <p style="color:var(--text-secondary); font-size:14px; margin-top:0;">Tertarik berkolaborasi? Kirim pesan langsung ke email kreator (email kreator tetap privat).</p>
+        <form id="contactForm" class="form-grid" novalidate>
+          <input type="text" name="website_hp" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
+            <div class="field">
+              <label for="cName">Nama Lengkap</label>
+              <input id="cName" class="input" type="text" placeholder="Contoh: Dina Wijaya" required />
+              <div id="cNameErr" class="error-text" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="cEmail">Email Anda</label>
+              <input id="cEmail" class="input" type="email" placeholder="dina@perusahaan.com" required />
+              <div id="cEmailErr" class="error-text" role="alert"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cSubject">Subjek</label>
+            <input id="cSubject" class="input" type="text" placeholder="Tawaran Proyek Desain Aplikasi" required />
+            <div id="cSubjectErr" class="error-text" role="alert"></div>
+          </div>
+          <div class="field">
+            <label for="cMessage">Pesan</label>
+            <textarea id="cMessage" class="textarea" rows="4" placeholder="Ceritakan kebutuhan proyek Anda..." required></textarea>
+            <div id="cMessageErr" class="error-text" role="alert"></div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Kirim Pesan</button>
+          </div>
+        </form>
+      </section>
+    </section>
+
+    <!-- SCREEN 2: DETAIL VIEW -->
+    <section id="screen-detail" class="screen" aria-labelledby="detail-title">
+      <button class="btn btn-ghost btn-sm" type="button" onclick="switchScreen('screen-public')" style="margin-bottom:14px;">&larr; Kembali ke Galeri</button>
+      <article class="card" style="overflow:hidden;">
+        <div class="work-thumb" style="aspect-ratio:16/9; background:linear-gradient(135deg,#4F46E5,#06B6D4); font-size:22px;">
+          Preview Media Utama (Gambar / Video Player 16:9)
+        </div>
+        <div style="padding:28px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px;">
+            <div>
+              <span class="badge badge-neutral">UI/UX Design</span>
+              <h1 id="detail-title" style="margin:10px 0 6px; font-size:26px;">FinTrack — Aplikasi Keuangan Pribadi</h1>
+              <p class="helper-text mono" style="margin:0;">/raka-pratama/fintrack-aplikasi-keuangan &bull; Dipublikasikan 1 Des 2026</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="copyShareLink()">Salin Link</button>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="showToast('Membuka dialog bagikan ke LinkedIn')">LinkedIn</button>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="showToast('Membuka dialog bagikan ke X')">X</button>
+              <a href="#demo" class="btn btn-primary btn-sm" onclick="event.preventDefault(); showToast('Membuka tautan proyek eksternal')">Lihat Proyek &nearr;</a>
+            </div>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border-default); margin:20px 0;" />
+          <p style="color:var(--text-secondary); max-width:72ch;">
+            Perancangan ulang pengalaman pencatatan transaksi harian untuk pengguna mobile. Fokus pada penyederhanaan alur input pengeluaran menjadi di bawah 5 detik dan visualisasi arus kas bulanan yang mudah dipahami.
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+            <span class="badge badge-neutral">#mobile-app</span>
+            <span class="badge badge-neutral">#fintech</span>
+            <span class="badge badge-neutral">#design-system</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SCREEN 3: CMS DASHBOARD -->
+    <section id="screen-cms" class="screen" aria-labelledby="cms-title">
+      <div class="cms-layout">
+        <aside class="card cms-sidebar" aria-label="Menu CMS">
+          <button class="cms-nav-item active" type="button">Karya Portfolio</button>
+          <button class="cms-nav-item" type="button" onclick="switchScreen('screen-editor')">+ Tambah Karya</button>
+          <button class="cms-nav-item" type="button" onclick="showToast('Menampilkan Kotak Masuk (3 pesan baru)')">Pesan Masuk <span class="badge badge-published">3</span></button>
+          <button class="cms-nav-item" type="button" onclick="showToast('Pengaturan Profil & Tema')">Pengaturan</button>
+        </aside>
+
+        <div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+            <h1 id="cms-title" style="margin:0; font-size:22px;">Dashboard CMS</h1>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="toggleEmptyCms()">Toggle Empty State</button>
+              <button class="btn btn-primary btn-sm" type="button" onclick="switchScreen('screen-editor')">+ Tambah Karya</button>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="card metric-card">
+              <div class="metric-label">Total Karya</div>
+              <div class="metric-val">3 <span style="font-size:13px; color:var(--text-secondary); font-weight:500;">(2 Published, 1 Draft)</span></div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-label">Tayangan (30 Hari)</div>
+              <div class="metric-val">1.284</div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-label">Pesan Belum Dibaca</div>
+              <div class="metric-val">3</div>
+            </div>
+          </div>
+
+          <div class="card" id="cmsListCard">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border-default); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <strong style="font-size:14px;">Daftar Karya (Gunakan tombol Naik/Turun untuk reorder aksesibel)</strong>
+              <span class="helper-text" style="margin:0;">Urutan tersimpan otomatis</span>
+            </div>
+            <div id="cmsItemsContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: EDITOR & UPLOAD -->
+    <section id="screen-editor" class="screen" aria-labelledby="editor-title">
+      <div class="card" style="max-width:760px; margin:0 auto; padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+          <h1 id="editor-title" style="margin:0; font-size:20px;">Tambah / Edit Karya Portfolio</h1>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="switchScreen('screen-cms')">Tutup</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="itemTitle">Judul Karya</label>
+            <input id="itemTitle" class="input" type="text" value="FinTrack — Aplikasi Keuangan Pribadi" oninput="updateSlug(this.value)" />
+          </div>
+          <div class="field">
+            <label for="itemSlug">Slug URL</label>
+            <input id="itemSlug" class="input mono" type="text" value="fintrack-aplikasi-keuangan-pribadi" />
+            <div class="helper-text">URL Publik: /raka-pratama/<span id="slugPreview">fintrack-aplikasi-keuangan-pribadi</span></div>
+          </div>
+          <div class="field">
+            <label>Upload Media Utama (Gambar maks 10MB / Video maks 50MB)</label>
+            <div style="border:2px dashed var(--border-strong); border-radius:var(--radius-md); padding:20px; text-align:center; background:var(--bg-surface-subtle);">
+              <p style="margin:0 0 10px; font-size:14px; color:var(--text-secondary);">Seret file ke sini atau klik untuk simulasi upload</p>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="simulateUpload()">Simulasikan Upload Media</button>
+              <div id="uploadStatus" style="margin-top:12px; display:none;">
+                <div class="progress-track"><div id="uploadFill" class="progress-fill" style="width:0%;"></div></div>
+                <div id="uploadText" class="helper-text">Mengunggah... 0%</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+            <div class="field">
+              <label for="itemCategory">Kategori</label>
+              <select id="itemCategory" class="select">
+                <option>UI/UX Design</option>
+                <option>Web App</option>
+                <option>Ilustrasi</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="itemTags">Tags (maks. 10, pisahkan koma)</label>
+              <input id="itemTags" class="input" type="text" value="mobile-app, fintech, design-system" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="itemDesc">Deskripsi Lengkap (Markdown)</label>
+            <textarea id="itemDesc" class="textarea" rows="4">Perancangan ulang pengalaman pencatatan transaksi harian...</textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" type="button" onclick="showToast('Disimpan sebagai Draft')">Simpan Draft</button>
+            <button class="btn btn-primary" type="button" onclick="showToast('Karya berhasil dipublikasikan!')">Publish Karya</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: AUTH -->
+    <section id="screen-auth" class="screen" aria-labelledby="auth-title">
+      <div class="card" style="max-width:420px; margin:24px auto; padding:28px;">
+        <h1 id="auth-title" style="margin:0 0 6px; font-size:22px;">Masuk ke CMS Portfolio</h1>
+        <p style="margin:0 0 20px; color:var(--text-secondary); font-size:14px;">Kelola karya, lihat analitik, dan balas pesan pengunjung.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px;">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="showToast('OAuth Google dipilih')">Google</button>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="showToast('OAuth GitHub dipilih')">GitHub</button>
+        </div>
+        <div style="text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:16px;">atau dengan email</div>
+        <form class="form-grid" onsubmit="event.preventDefault(); showToast('Login berhasil — mengarahkan ke Dashboard'); switchScreen('screen-cms');">
+          <div class="field">
+            <label for="authEmail">Email</label>
+            <input id="authEmail" class="input" type="email" value="raka@example.com" required />
+          </div>
+          <div class="field">
+            <label for="authPass">Password</label>
+            <input id="authPass" class="input" type="password" value="Rahasia123" required />
+            <div class="helper-text">Minimal 8 karakter dengan kombinasi huruf dan angka.</div>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%;">Masuk</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- DELETE MODAL -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="card modal-box">
+      <h2 id="modalTitle" style="margin:0 0 8px; font-size:18px;">Hapus Karya Permanen?</h2>
+      <p style="margin:0 0 20px; color:var(--text-secondary); font-size:14px;">
+        Karya "<strong id="deleteTargetName"></strong>" beserta file medianya akan dihapus permanen dan tidak bisa dikembalikan.
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeDeleteModal()">Batal</button>
+        <button class="btn btn-danger btn-sm" type="button" onclick="confirmDelete()">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const items = [
+      { id: 1, title: 'FinTrack — Aplikasi Keuangan Pribadi', category: 'UI/UX Design', status: 'published', color: 'linear-gradient(135deg,#4F46E5,#06B6D4)', tags: ['mobile-app', 'fintech'] },
+      { id: 2, title: 'KopiNusantara E-Commerce Web App', category: 'Web App', status: 'published', color: 'linear-gradient(135deg,#059669,#10B981)', tags: ['vue', 'ecommerce'] },
+      { id: 3, title: 'Seri Ilustrasi Isometrik Kota', category: 'Ilustrasi', status: 'draft', color: 'linear-gradient(135deg,#D97706,#F59E0B)', tags: ['vector', 'isometric'] }
+    ];
+    let currentFilter = 'all';
+    let cmsEmpty = false;
+    let pendingDeleteId = null;
+
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.proto-tab').forEach(t => {
+        t.setAttribute('aria-selected', t.dataset.target === id ? 'true' : 'false');
+      });
+    }
+
+    document.querySelectorAll('.proto-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchScreen(btn.dataset.target));
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      document.getElementById('themeLabel').textContent = next === 'light' ? 'Light' : 'Dark';
+    });
+
+    function renderPublic() {
+      const grid = document.getElementById('publicGrid');
+      const visible = items.filter(i => i.status === 'published' && (currentFilter === 'all' || i.category === currentFilter));
+      if (!visible.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1; padding:32px; text-align:center; color:var(--text-secondary);">Belum ada karya yang dipublikasikan untuk kategori ini.</div>';
+        return;
+      }
+      grid.innerHTML = visible.map(i => `
+        <article class="card work-card" tabindex="0" onclick="switchScreen('screen-detail')" onkeydown="if(event.key==='Enter')switchScreen('screen-detail')">
+          <div class="work-thumb" style="background:${i.color};">${i.category}</div>
+          <div class="work-body">
+            <h3 class="work-title">${i.title}</h3>
+            <div class="work-meta">
+              <span>${i.category}</span>
+              ${i.tags.map(t => `<span>#${t}</span>`).join('')}
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.querySelectorAll('.pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        currentFilter = p.dataset.cat;
+        renderPublic();
+      });
+    });
+
+    function renderCms() {
+      const box = document.getElementById('cmsItemsContainer');
+      if (cmsEmpty || !items.length) {
+        box.innerHTML = `
+          <div style="padding:40px 20px; text-align:center;">
+            <p style="margin:0 0 12px; color:var(--text-secondary);">Belum ada karya di portfolio Anda.</p>
+            <button class="btn btn-primary btn-sm" type="button" onclick="switchScreen('screen-editor')">Tambah Karya Pertama</button>
+          </div>`;
+        return;
+      }
+      box.innerHTML = items.map((i, idx) => `
+        <div class="cms-row">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span class="drag-handle" aria-hidden="true">::</span>
+            <div>
+              <div style="font-weight:600; font-size:14px;">${i.title}</div>
+              <div class="helper-text" style="margin:0;">${i.category}</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge ${i.status === 'published' ? 'badge-published' : 'badge-draft'}">${i.status === 'published' ? 'Published' : 'Draft'}</span>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} aria-label="Pindahkan ${i.title} ke atas">&uarr;</button>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="moveItem(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="Pindahkan ${i.title} ke bawah">&darr;</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="toggleStatus(${i.id})">${i.status === 'published' ? 'Jadikan Draft' : 'Publish'}</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--danger);" type="button" onclick="openDeleteModal(${i.id})">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function moveItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= items.length) return;
+      [items[idx], items[target]] = [items[target], items[idx]];
+      renderCms();
+      renderPublic();
+      showToast('Urutan karya diperbarui');
+    }
+
+    function toggleStatus(id) {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      item.status = item.status === 'published' ? 'draft' : 'published';
+      renderCms();
+      renderPublic();
+      showToast(`Status diubah ke ${item.status}`);
+    }
+
+    function toggleEmptyCms() { cmsEmpty = !cmsEmpty; renderCms(); }
+
+    function openDeleteModal(id) {
+      pendingDeleteId = id;
+      const item = items.find(x => x.id === id);
+      document.getElementById('deleteTargetName').textContent = item ? item.title : '';
+      document.getElementById('deleteModal').classList.add('open');
+    }
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('deleteModal').classList.remove('open');
+    }
+    function confirmDelete() {
+      const idx = items.findIndex(x => x.id === pendingDeleteId);
+      if (idx > -1) items.splice(idx, 1);
+      closeDeleteModal();
+      renderCms();
+      renderPublic();
+      showToast('Karya dan media terkait berhasil dihapus');
+    }
+
+    function updateSlug(val) {
+      const slug = val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      document.getElementById('itemSlug').value = slug;
+      document.getElementById('slugPreview').textContent = slug;
+    }
+
+    function simulateUpload() {
+      const wrap = document.getElementById('uploadStatus');
+      const fill = document.getElementById('uploadFill');
+      const txt = document.getElementById('uploadText');
+      wrap.style.display = 'block';
+      let p = 0;
+      const timer = setInterval(() => {
+        p += 25;
+        fill.style.width = p + '%';
+        txt.textContent = p < 100 ? `Mengunggah... ${p}%` : 'Upload selesai (WebP teroptimasi siap)';
+        if (p >= 100) clearInterval(timer);
+      }, 220);
+    }
+
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('cName');
+      const email = document.getElementById('cEmail');
+      const subj = document.getElementById('cSubject');
+      const msg = document.getElementById('cMessage');
+      let ok = true;
+      [['cNameErr', name.value.trim().length < 2, 'Nama minimal 2 karakter.'],
+       ['cEmailErr', !email.value.includes('@'), 'Format email tidak valid.'],
+       ['cSubjectErr', subj.value.trim().length < 3, 'Subjek minimal 3 karakter.'],
+       ['cMessageErr', msg.value.trim().length < 10, 'Pesan minimal 10 karakter.']
+      ].forEach(([errId, invalid, text]) => {
+        const el = document.getElementById(errId);
+        el.textContent = invalid ? text : '';
+        if (invalid) ok = false;
+      });
+      if (ok) {
+        e.target.reset();
+        showToast('Pesan berhasil dikirim ke kreator!');
+      }
+    });
+
+    function copyShareLink() {
+      if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(() => {});
+      showToast('Tautan karya disalin ke clipboard');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    renderPublic();
+    renderCms();
+  </script>
+</body>
+</html>
