@@ -27,6 +27,10 @@ export function createApp(deps: AppDependencies): Express {
   const app = express();
   const rateLimiter = deps.rateLimiter ?? new RateLimiterStore();
 
+  if (deps.config.trustProxy) {
+    app.set('trust proxy', 1);
+  }
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -34,7 +38,7 @@ export function createApp(deps: AppDependencies): Express {
   );
   app.use(
     cors({
-      origin: deps.config.appUrl,
+      origin: deps.config.corsOrigins ?? [deps.config.appUrl],
       credentials: true,
     }),
   );

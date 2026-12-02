@@ -1,48 +1,107 @@
+# Compose untuk VPS bersama (Traefik). Jalankan: docker compose up -d --build
+# Aturan: tanpa `ports:`, tanpa `container_name:`, web/cms/api ada di network `default` + `traefik`.
+name: ${PESERTA:-ramdan}-portfolio
+
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: portfolio-cms-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER:-portfolio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}
       POSTGRES_DB: ${POSTGRES_DB:-portfolio_cms}
-    ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-portfolio_cms}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-portfolio} -d ${POSTGRES_DB:-portfolio_cms}"]
       interval: 5s
       timeout: 5s
       retries: 10
       start_period: 5s
 
-  backend:
+  api:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: portfolio-cms-api
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "127.0.0.1:${PORT:-4000}:4000"
     environment:
-      NODE_ENV: ${NODE_ENV:-production}
+      NODE_ENV: production
       PORT: 4000
-      APP_URL: ${APP_URL:-http://localhost:5173}
-      API_URL: ${API_URL:-http://localhost:4000}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-portfolio_cms}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-only-access-secret-do-not-use-in-prod-32chars}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-only-refresh-secret-do-not-use-in-prod-32chars}
-      ANALYTICS_SALT: ${ANALYTICS_SALT:-dev-analytics-salt}
+      TRUST_PROXY: "true"
+      APP_URL: https://web-${PESERTA:-ramdan}.${BASE_DOMAIN:-kece.in}
+      API_URL: https://api-${PESERTA:-ramdan}.${BASE_DOMAIN:-kece.in}
+      CORS_ORIGINS: https://web-${PESERTA:-ramdan}.${BASE_DOMAIN:-kece.in},https://cms-${PESERTA:-ramdan}.${BASE_DOMAIN:-kece.in}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-portfolio}:${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}@postgres:5432/${POSTGRES_DB:-portfolio_cms}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?isi JWT_ACCESS_SECRET di .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?isi JWT_REFRESH_SECRET di .env}
+      ANALYTICS_SALT: ${ANALYTICS_SALT:?isi ANALYTICS_SALT di .env}
       UPLOAD_DIR: /app/uploads
-      # Lokal saja: cetak isi email (tautan verifikasi) ke log. Set false di staging/produksi.
-      EMAIL_LOG_BODY: ${EMAIL_LOG_BODY:-true}
+      EMAIL_LOG_BODY: ${EMAIL_LOG_BODY:-false}
     volumes:
       - uploads_data:/app/uploads
+    networks:
+      - default
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.${PESERTA:-ramdan}-api.rule=Host(`api-${PESERTA:-ramdan}.${BASE_DOMAIN:-kece.in}`)"
+      - "traefik.http.routers.${PESERTA:-ramdan}-api.entrypoints=websecure"
+      - "traefik.http.routers.${PESERTA:-ramdan}-api.tls.certresolver=letsencrypt"
+      - "traefik.http.services.${PESERTA:-ramdan}-api.loadbalancer.server.port=4000"
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: https://api-${PESERTA:-ramdan}.${BASE_DOMAIN:-kece.in}/api/v1
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      ROOT_REDIRECT: ""
+    networks:
+      - default
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.${PESERTA:-ramdan}-web.rule=Host(`web-${PESERTA:-ramdan}.${BASE_DOMAIN:-kece.in}`)"
+      - "traefik.http.routers.${PESERTA:-ramdan}-web.entrypoints=websecure"
+      - "traefik.http.routers.${PESERTA:-ramdan}-web.tls.certresolver=letsencrypt"
+      - "traefik.http.services.${PESERTA:-ramdan}-web.loadbalancer.server.port=8080"
+
+  # Admin CMS: aplikasi Vue yang sama (rute /dashboard), "/" diarahkan ke dashboard.
+  cms:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: https://api-${PESERTA:-ramdan}.${BASE_DOMAIN:-kece.in}/api/v1
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      ROOT_REDIRECT: /dashboard
+    networks:
+      - default
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.${PESERTA:-ramdan}-cms.rule=Host(`cms-${PESERTA:-ramdan}.${BASE_DOMAIN:-kece.in}`)"
+      - "traefik.http.routers.${PESERTA:-ramdan}-cms.entrypoints=websecure"
+      - "traefik.http.routers.${PESERTA:-ramdan}-cms.tls.certresolver=letsencrypt"
+      - "traefik.http.services.${PESERTA:-ramdan}-cms.loadbalancer.server.port=8080"
+
+networks:
+  default:
+  traefik:
+    external: true
 
 volumes:
   postgres_data:

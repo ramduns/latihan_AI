@@ -6,6 +6,8 @@ export interface AppConfig {
   port: number;
   nodeEnv: string;
   appUrl: string;
+  corsOrigins: string[];
+  trustProxy: boolean;
   apiUrl: string;
   databaseUrl: string;
   jwtAccessSecret: string;
@@ -59,6 +61,13 @@ export function loadConfig(): AppConfig {
     port: Number(process.env.PORT ?? 4000),
     nodeEnv,
     appUrl: process.env.APP_URL ?? 'http://localhost:5173',
+    // Daftar origin yang diizinkan CORS (pisahkan dengan koma). Default: hanya APP_URL.
+    corsOrigins: (process.env.CORS_ORIGINS ?? process.env.APP_URL ?? 'http://localhost:5173')
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
+    // true bila berjalan di belakang reverse proxy (Traefik) agar req.ip membaca X-Forwarded-For.
+    trustProxy: process.env.TRUST_PROXY === 'true',
     apiUrl: process.env.API_URL ?? 'http://localhost:4000',
     databaseUrl: process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5432/portfolio_cms',
     jwtAccessSecret: jwtAccessSecret ?? 'dev-only-access-secret-do-not-use-in-prod-32chars',
